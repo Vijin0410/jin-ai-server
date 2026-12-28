@@ -1,0 +1,26 @@
+# 仅用 nacos profile 启用。命名空间使用 ID，凭据通过环境变量注入。
+spring:
+  config:
+    import:
+      - "nacos:${spring.application.name}.yaml?group=JIN_AI&refreshEnabled=true"
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME}
+      password: ${NACOS_PASSWORD}
+      discovery:
+        enabled: true
+        namespace: ${NACOS_NAMESPACE}
+        group: JIN_AI
+        ip: ${NACOS_REGISTER_IP:127.0.0.1}
+      config:
+        enabled: true
+        namespace: ${NACOS_NAMESPACE}
+        group: JIN_AI
+        import-check:
+          enabled: true
+
+jin:
+  upstream:
+    admin: lb://jin-ai-admin
+    runtime: lb://jin-ai-runtime

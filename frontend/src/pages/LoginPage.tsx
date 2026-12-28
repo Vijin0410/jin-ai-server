@@ -1,4 +1,4 @@
-/** 桌面端以一组相交曲线表达平台与租户的关联，窄屏将空间优先留给登录表单。 */
+/** 桌面端以一组相交曲线呈现平台品牌，窄屏将空间优先留给登录表单。 */
 import { LoginForm } from '@/features/auth/ui/LoginForm';
 import { Brand } from '@/shared/ui/Brand';
 
@@ -9,14 +9,14 @@ export function LoginPage() {
         <Brand inverted />
         <div className="my-auto max-w-xl pt-6 pb-[32vh]">
           <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[.18em] text-indigo-200">
-            <span className="h-px w-8 bg-indigo-300" /> PLATFORM CONSOLE
+            <span className="h-px w-8 bg-indigo-300" /> JIN AI PLATFORM
           </p>
-          <p className="text-[clamp(2.5rem,3.75vw,4rem)] leading-[1.35] font-semibold tracking-tight">
-            多租户
-            <br />
-            管理控制台
+          <p className="text-[clamp(2rem,3.5vw,4rem)] leading-[1.35] font-semibold tracking-tight">
+            企业级 AI 应用平台
           </p>
-          <p className="mt-6 text-base leading-7 text-indigo-100">管理租户、组织成员与访问权限。</p>
+          <p className="mt-6 text-base leading-7 text-indigo-100">
+            为企业团队统一管理成员、角色与访问权限。
+          </p>
         </div>
         <svg
           aria-hidden="true"
@@ -49,8 +49,9 @@ export function LoginPage() {
       <section className="flex flex-col items-center justify-center gap-10 px-6 py-12 md:px-12">
         <div className="w-full max-w-[380px] lg:hidden">
           <Brand />
+          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">企业级 AI 应用平台</p>
         </div>
-        <LoginForm variant="tenant" />
+        <LoginForm />
       </section>
     </main>
   );

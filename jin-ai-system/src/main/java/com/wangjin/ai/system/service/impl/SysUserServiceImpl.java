@@ -314,16 +314,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public UserAuthInfo getUserAuthInfo(String username, Long tenantId) {
         Long effectiveTenant = tenantId == null ? SystemConstants.DEFAULT_TENANT_ID : tenantId;
         // 登录未鉴权：TenantLine 默认 tenant=1，显式切到目标租户再查
-        return TenantContextRunner.run(effectiveTenant, () -> loadAuthInfo(username));
+        return TenantContextRunner.run(effectiveTenant, () -> loadAuthInfo(username, effectiveTenant));
     }
 
-    private UserAuthInfo loadAuthInfo(String username) {
+    private UserAuthInfo loadAuthInfo(String username, Long tenantId) {
         UserAuthInfo info = this.baseMapper.getUserAuthInfo(username);
-        if (info == null) {
+        if (info == null || !tenantId.equals(info.getTenantId())) {
             return null;
-        }
-        if (info.getTenantId() == null) {
-            info.setTenantId(SystemConstants.DEFAULT_TENANT_ID);
         }
         Set<String> roles = info.getRoles() == null ? Collections.emptySet() : new HashSet<>(info.getRoles());
         info.setRoles(roles);

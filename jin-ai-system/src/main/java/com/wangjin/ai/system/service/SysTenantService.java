@@ -30,13 +30,6 @@ public interface SysTenantService extends IService<SysTenant> {
 
     List<Option<Long>> listOptions();
 
-    /**
-     * 登录页租户下拉（公开）：返回启用租户的 code/name，供登录页选择租户。
-     */
-    List<Option<String>> listLoginOptions();
-
-    /**
-     * 按编码查启用中的租户（登录用）。
-     */
+    /** 登录时按编码查询启用且未过期的租户，不可用时返回 null。 */
     SysTenant getByCode(String code);
 }

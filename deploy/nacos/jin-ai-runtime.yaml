@@ -1,0 +1,7 @@
+# 服务注册元数据用于验证远程配置确实被读取。禁止放入本机凭据。
+spring:
+  cloud:
+    nacos:
+      discovery:
+        metadata:
+          jin-environment: jin-ai-dev

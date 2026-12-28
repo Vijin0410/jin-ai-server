@@ -25,10 +25,14 @@ public class TenantForm {
     @Size(max = 64, message = "字段长度不能超过64")
     private String name;
 
-    @Schema(description = "租户编码")
-    @NotBlank(message = "租户编码不能为空")
-    @Size(max = 64, message = "字段长度不能超过64")
+    @Schema(description = "企业编码，default 为平台保留编码")
+    @NotBlank(message = "企业编码不能为空")
+    @Size(max = 64, message = "企业编码最多64字")
     private String code;
+
+    public void setCode(String code) {
+        this.code = code == null ? null : code.strip();
+    }
 
     @Schema(description = "状态（1启用 0禁用）")
     @NotNull(message = "状态（1启用 0禁用）不能为空")

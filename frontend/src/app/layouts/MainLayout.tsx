@@ -12,7 +12,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useTenantStore } from '@/store/useTenantStore';
 
 const navigation = [
-  { title: '工作台', path: '/', permission: '', icon: LayoutDashboard, platform: true },
+  { title: '平台首页', path: '/', permission: '', icon: LayoutDashboard, platform: true },
   ...systemEntries,
 ];
 
@@ -32,7 +32,7 @@ export function MainLayout() {
         <NavLink to="/" className="inline-flex items-center gap-5">
           <Brand />
           <span className="hidden border-l border-app-line pl-5 text-sm text-zinc-500 lg:block dark:border-zinc-700 dark:text-zinc-300">
-            管理控制台
+            企业级 AI 应用平台
           </span>
         </NavLink>
         {root && (
@@ -85,8 +85,8 @@ export function MainLayout() {
         <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 sm:p-7 xl:p-10">
           {root && !tenantId && current?.platform === false ? (
             <EmptyState
-              title="请选择目标租户"
-              description="在顶部选择租户后，即可管理该租户的数据。"
+              title="请选择管理组织"
+              description="在顶部选择组织后，即可管理该组织的数据。"
             />
           ) : (
             <Outlet key={tenantId} />

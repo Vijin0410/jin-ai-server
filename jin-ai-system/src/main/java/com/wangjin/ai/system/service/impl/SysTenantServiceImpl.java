@@ -108,6 +108,7 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveTenant(TenantForm form) {
+        checkTenantCode(null, form.getCode());
         long count = this.count(new LambdaQueryWrapper<SysTenant>().eq(SysTenant::getCode, form.getCode()));
         Assert.isTrue(count == 0, "租户编码已存在");
 
@@ -180,6 +181,7 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
 
     @Override
     public boolean updateTenant(Long id, TenantForm form) {
+        checkTenantCode(id, form.getCode());
         SysTenant exist = this.getById(id);
         Assert.notNull(exist, "租户不存在");
         if (!exist.getCode().equals(form.getCode())) {
@@ -191,6 +193,16 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
         SysTenant entity = tenantConverter.form2Entity(form);
         entity.setId(id);
         return this.updateById(entity);
+    }
+
+    private void checkTenantCode(Long tenantId, String code) {
+        if (SystemConstants.DEFAULT_TENANT_ID.equals(tenantId)) {
+            if (!"default".equals(code)) {
+                throw new BizException("平台编码不可修改");
+            }
+        } else if ("default".equalsIgnoreCase(code)) {
+            throw new BizException("default 为平台保留编码");
+        }
     }
 
     @Override
@@ -212,24 +224,11 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
 
     @Override
     public List<Option<Long>> listOptions() {
-        return this.list(new LambdaQueryWrapper<SysTenant>()
+        return this.list(availableTenants()
                         .eq(!SecurityUtils.isRoot(), SysTenant::getId, UserContext.getTenantId())
-                        .eq(SysTenant::getStatus, StatusEnum.ENABLE.getValue())
-                        .and(w -> w.isNull(SysTenant::getExpireTime)
-                                .or().gt(SysTenant::getExpireTime, LocalDateTime.now(ZoneId.of("Asia/Shanghai"))))
                         .orderByAsc(SysTenant::getId))
                 .stream()
                 .map(t -> new Option<>(t.getId(), t.getName()))
-                .toList();
-    }
-
-    @Override
-    public List<Option<String>> listLoginOptions() {
-        return this.list(new LambdaQueryWrapper<SysTenant>()
-                        .eq(SysTenant::getStatus, StatusEnum.ENABLE.getValue())
-                        .orderByAsc(SysTenant::getId))
-                .stream()
-                .map(t -> new Option<>(t.getCode(), t.getName()))
                 .toList();
     }
 
@@ -238,12 +237,14 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
         if (StrUtil.isBlank(code)) {
             return null;
         }
-        SysTenant tenant = this.getOne(new LambdaQueryWrapper<SysTenant>()
-                .eq(SysTenant::getCode, code)
+        return this.getOne(availableTenants().eq(SysTenant::getCode, code));
+    }
+
+    private LambdaQueryWrapper<SysTenant> availableTenants() {
+        return new LambdaQueryWrapper<SysTenant>()
                 .eq(SysTenant::getStatus, StatusEnum.ENABLE.getValue())
-                .last("LIMIT 1"));
-        if (tenant != null) requireAvailableTenant(tenant.getId());
-        return tenant;
+                .and(w -> w.isNull(SysTenant::getExpireTime)
+                        .or().gt(SysTenant::getExpireTime, LocalDateTime.now(ZoneId.of("Asia/Shanghai"))));
     }
 
     @Override

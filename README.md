@@ -1,70 +1,71 @@
-# jin-ai-server
+# Jin AI · 企业级 AI 应用平台
 
-多租户 AI 应用平台。一个仓库管理 React 前端和 Java 微服务。当前可登录、改密、开通租户、分配角色和管理权限。运行服务已引入 Spring AI，只有健康检查。模型调用、问答、RAG 与理发店接入按计划逐项开发。
+`jin-ai-server` 用一个仓库管理 React 控制台与三个独立 Java 服务。当前提供平台登录、企业登录、角色与权限管理。运行服务已引入 Spring AI，当前只提供健康检查。模型调用、RAG 与理发店系统接入按[开发计划](docs/implementation-plan.md)推进。
 
-[架构与依赖](docs/architecture.md) · [开发计划](docs/implementation-plan.md) · [文档索引](docs/README.md) · [实测记录](docs/archive/completed-work-2026.md)
+[Nacos Docker 部署手册](docs/deployment/nacos-deployment.md) · [技术架构](docs/architecture.md) · [文档索引](docs/README.md) · [验收记录](docs/archive/completed-work-2026.md)
 
-## 本机使用
+## 已初始化的本机
 
-在项目根目录打开 Windows PowerShell。网关 JAR 已包含前端资源。
+在根目录用 PowerShell 执行。默认使用现有 PostgreSQL、Redis 和 MinIO。网关 JAR 已包含前端。**本机只需用 Compose 管理 Nacos**，无需再启动根目录 `compose.yaml` 中的数据服务。
 
 ```powershell
-.\scripts\dev.ps1 start -WithDependencies
+docker compose --env-file .env.nacos -f compose.nacos.yaml up -d
+# 等 Nacos 就绪
+.\scripts\dev.ps1 start -Nacos
+.\scripts\dev.ps1 check
+python scripts/nacos_dev.py check
+```
+
+| 服务 | 访问地址或资源 |
+|---|---|
+| Jin AI | [登录页](http://127.0.0.1:8090/login) · [网关转发的运行服务健康状态](http://127.0.0.1:8090/runtime/health) |
+| 管理服务 | [接口文档](http://127.0.0.1:8091/doc.html) · [OpenAPI JSON](http://127.0.0.1:8091/v3/api-docs) |
+| AI 运行服务 | [本地健康检查](http://127.0.0.1:8092/actuator/health) |
+| Nacos | [控制台](http://127.0.0.1:18080/) · 客户端 8848 和 9848 |
+| PostgreSQL | `127.0.0.1:5432/jin_ai_admin`，独立登录角色 `jin_ai_admin` |
+| Redis | `127.0.0.1:6379`，逻辑库 `2`，请勿清空共享实例 |
+| MinIO | `http://127.0.0.1:9000`，专用私有桶 `jin-ai-server`，使用桶级凭据 |
+
+默认选择“平台登录”。既有管理员沿用已修改的密码。仅新库的初始 `admin` 使用 `ADMIN_INITIAL_PASSWORD`，首次登录后须改密。企业登录手动输入企业编码、用户名和密码，登录前不列出企业。平台管理员管理组织数据前需在顶部选择目标组织。
+
+```powershell
+# 停止脚本启动的 Java 进程，共享服务和 Nacos 保持运行
+.\scripts\dev.ps1 stop
+# 临时使用直连模式，不依赖注册中心
+.\scripts\dev.ps1 start
 .\scripts\dev.ps1 check
 ```
 
-打开 [控制台](http://127.0.0.1:8090/login)，选择“平台”（编码 `default`），输入 `admin` 和根目录 `.env` 中的 `ADMIN_INITIAL_PASSWORD`。首次登录强制改密，重启不会覆盖新密码。管理用户、角色、部门或字典前，在顶部选择目标租户。
+直连与 Nacos 两种模式之间切换时先停止 Java 服务。旧参数 `-WithDependencies` 只保留提示，不会启停共享服务。本地日志和 PID 在 `.local/`，管理端另有 `logs/`。原始备份位于 `.local/backups/`。不要将本机配置、密码、数据和备份提交到仓库。
 
-| 地址 | 内容 |
-|---|---|
-| [8090](http://127.0.0.1:8090/) | 控制台、同源 API、[运行服务健康状态](http://127.0.0.1:8090/runtime/health) |
-| [8091](http://127.0.0.1:8091/doc.html) | 管理服务内部接口文档与 [OpenAPI JSON](http://127.0.0.1:8091/v3/api-docs) |
-| [8092](http://127.0.0.1:8092/actuator/health) | 运行服务进程健康状态，无法据此判断模型可用性 |
-| [5175](http://127.0.0.1:5175/login) | 前端开发时手动启动 Vite 后使用 |
+## 新环境与生产配置
 
-```powershell
-# 仅停止脚本启动的三个 Java 进程，便于重新打包
-.\scripts\dev.ps1 stop
-# 连同本项目开发数据库和缓存一起停止，保留数据
-.\scripts\dev.ps1 stop -WithDependencies
-```
-
-本机使用独立 PostgreSQL 18 数据目录 `.local/pg` 和独立 Redis 进程。脚本识别本机未跟踪的 `.local/native.json`，只在指定 `-WithDependencies` 时管理依赖。日志与 PID 在 `.local/`，管理端另有 `logs/`。保留含开发数据库的 `.local/`。原生实例和 Docker Compose 使用相同端口，请只启用其中一套。
-
-## 从新环境开始
-
-准备 JDK 17、Maven 3.6.3 或更高版本、Node.js 22.12+、npm 和 Docker Compose。Python 3.10+ 用于种子校验。管理服务依赖同级 `wj-framework`，先安装到本地 Maven 仓库或配置内部制品仓库。
+1. 准备 JDK 17、Maven 3.6.3+、Node.js 22.12+、npm、Python 3.10+。管理端依赖同级 `wj-framework` 或内部制品仓库。Docker Compose v2 用于本地 Nacos。
+2. 首次使用时复制 [.env.example](.env.example) 为 `.env`，填写连接参数、独立的管理员及普通用户初始密码、至少 32 字节的随机 JWT 密钥。已有文件无需覆盖。脚本读取无引号的 KEY=value，进程环境变量优先。
+3. 在 PostgreSQL 创建由专用角色持有的新库。**仅空库**依次执行 [schema.sql](jin-ai-admin/src/main/resources/schema.sql) 和 [init_data.sql](jin-ai-admin/src/main/resources/init_data.sql)，开发空库也可用 [data.sql](jin-ai-admin/src/main/resources/data.sql) 代替后者。已恢复备份的库跳过初始化。应用 SQL 自动初始化为 never。
+4. 为 Redis 选择未使用的逻辑库。逻辑库仅区分键空间，仍共享内存、运维权限与故障范围。启用 MinIO 时先创建私有桶及仅有该桶访问权的服务账号，再设置 `MINIO_ENABLED=true`。其他系统使用各自的桶。
+5. 按下方命令构建，首次使用 Nacos 先按[部署手册](docs/deployment/nacos-deployment.md)初始化。只用直连可跳过 Nacos。
 
 ```powershell
 mvn -f ../wj-framework/pom.xml clean install -DskipTests
-# 仅新环境执行一次，生成四个独立随机值，已有文件不会覆盖
-python -c "import secrets; f=open('.env','x'); [print(k+'='+secrets.token_hex(n),file=f) for k,n in [('DB_PASSWORD',24),('ADMIN_INITIAL_PASSWORD',16),('DEFAULT_USER_PASSWORD',16),('JWT_SECRET',40)]]; f.close()"
 mvn clean verify -Pweb
-.\scripts\dev.ps1 start -WithDependencies
+.\scripts\dev.ps1 start
 ```
 
-无 `.local/native.json` 时，`-WithDependencies` 调用 [compose.yaml](compose.yaml) 启动 PostgreSQL 18 与 Redis 7。首次空卷按顺序执行 `jin-ai-admin/src/main/resources/schema.sql` 和 `init_data.sql`。已有卷跳过初始化。修改 `.env` 不会重置库内密码。仅在新库使用初始化脚本。自行准备的开发空库可用 `data.sql` 代替 `init_data.sql`。Spring SQL 初始化为 never。
+IDE 和生产环境直接启动 JAR 时不会读取本机脚本的 `.env` 文件。将 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`REDIS_HOST`、`REDIS_PORT`、`REDIS_DATABASE`、`REDIS_PASSWORD`、`MINIO_ENABLED`、`MINIO_ENDPOINT`、`MINIO_BUCKET`、`MINIO_ACCESS_KEY`、`MINIO_SECRET_KEY` 及其他应用凭据由部署环境注入管理服务。直连上游可设置 `ADMIN_URI`、`RUNTIME_URI`。各服务默认监听回环地址，可按环境设置 `GATEWAY_BIND`、`ADMIN_BIND`、`RUNTIME_BIND` 和各自的 `_PORT`。生产环境另行规划注册 IP、命名空间、凭据、数据库和存储隔离。
 
-IDE 或 Linux 可先执行 `docker compose up -d --wait`，再分别运行三个启动类，或在各自终端执行以下命令。只给管理服务注入 [.env.example](.env.example) 列出的四个环境变量。直接启动 Java 不会自动加载根目录 `.env`。
-
-```sh
-java -jar jin-ai-admin/target/jin-ai-admin-0.1.0-SNAPSHOT.jar
-java -jar jin-ai-runtime/target/jin-ai-runtime-0.1.0-SNAPSHOT.jar
-java -jar jin-ai-gateway/target/jin-ai-gateway-0.1.0-SNAPSHOT.jar
-```
-
-脚本使用默认端口和无引号 KEY=value。环境变量优先。管理库默认 `127.0.0.1:15432/jin_ai_admin`，用户名 `jin_ai_admin`，Redis 默认 `127.0.0.1:16379` 的 DB 0。可覆盖 `DB_URL`、`DB_USERNAME`、`REDIS_HOST`、`REDIS_PORT`、`REDIS_DATABASE` 和 `SPRING_DATA_REDIS_PASSWORD`。网关上游用 `ADMIN_URI` 和 `RUNTIME_URI`。各进程的 `GATEWAY_BIND`、`ADMIN_BIND`、`RUNTIME_BIND` 默认只监听本机，端口用同前缀的 `_PORT` 控制。跨主机部署时只对外提供受保护的网关入口。
+如需一套独立的空白测试数据服务，[compose.yaml](compose.yaml) 使用 15432 和 16379。只在该场景单独执行 `docker compose -f compose.yaml up -d --wait`，将测试进程的 DB_URL、REDIS_PORT 改为对应端口并清除测试连接的 Redis 密码。该方式不会自动复制本机数据，独立容器模式未实测。
 
 ## 构建与验证
 
-Windows 重新打包前先停止运行中的 JAR。仅改前端可直接使用 Vite，详见[前端说明](frontend/README.md)。
+Windows 重新打包前先停止运行中的 JAR。仅改前端时使用 [Vite 开发模式](frontend/README.md)，端口为 5175。
 
 ```powershell
-mvn clean verify                         # 仅 Java，前端用 Vite
-mvn -pl jin-ai-runtime -am clean verify  # 单独验证 AI 服务
+mvn clean verify                         # 仅 Java
+mvn -pl jin-ai-runtime -am clean verify  # 单独验证 AI 运行服务
 mvn clean verify -Pweb                   # 含 npm ci、tsc、Vite 和三个服务的测试
 npm.cmd --prefix frontend run lint
 python scripts/sync_init_data.py --check
 ```
 
-每次迭代从[需求计划](docs/implementation-plan.md)挑一项，先说明原理和失败路径，再用最小实例验证。开发约定见 [AGENTS.md](AGENTS.md)。
+开发约定见 [AGENTS.md](AGENTS.md)。每次迭代从[开发计划](docs/implementation-plan.md)挑一项，先说明原理和失败路径，再用最小实例验证。

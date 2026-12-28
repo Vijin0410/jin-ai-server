@@ -2,6 +2,7 @@ package com.wangjin.ai.auth.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.wangjin.common.constant.SystemConstants;
+import com.wangjin.common.enums.StatusEnum;
 import com.wangjin.common.exception.BizException;
 import com.wangjin.common.result.ResultCode;
 import com.wangjin.common.security.config.JwtProperties;
@@ -38,23 +39,18 @@ public class AuthServiceImpl implements AuthService {
     public LoginVO login(LoginForm form) {
         Long tenantId = resolveTenantId(form.getTenantCode());
         UserAuthInfo auth = sysUserService.getUserAuthInfo(form.getUsername(), tenantId);
-        if (auth == null) {
-            throw new BizException(ResultCode.USERNAME_OR_PASSWORD_ERROR);
+        // 不同企业可有同名账号。签发 JWT 前复核账号归属，对外统一失败提示，避免泄露企业或账号状态。
+        if (auth == null || !tenantId.equals(auth.getTenantId())
+                || !StatusEnum.ENABLE.getValue().equals(auth.getStatus())
+                || !matchesPassword(form.getPassword(), auth.getPassword())) {
+            throw loginFailed();
         }
-        if (auth.getStatus() != null && auth.getStatus() == 0) {
-            throw new BizException(ResultCode.USER_ACCOUNT_LOCKED);
-        }
-        if (!matchesPassword(form.getPassword(), auth.getPassword())) {
-            throw new BizException(ResultCode.USERNAME_OR_PASSWORD_ERROR);
-        }
-
-        Long resolvedTenant = auth.getTenantId() == null ? SystemConstants.DEFAULT_TENANT_ID : auth.getTenantId();
 
         LoginUser loginUser = LoginUser.builder()
                 .userId(auth.getUserId())
                 .username(auth.getUsername())
                 .nickname(auth.getNickname())
-                .tenantId(resolvedTenant)
+                .tenantId(tenantId)
                 .deptId(auth.getDeptId())
                 .dataScope(auth.getMaxDataScope())
                 .dataScopeDeptIds(auth.getDataScopeDeptIds() == null ? Collections.emptySet() : auth.getDataScopeDeptIds())
@@ -68,15 +64,19 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private Long resolveTenantId(String tenantCode) {
-        if (StrUtil.isBlank(tenantCode) || "default".equalsIgnoreCase(tenantCode.trim())) {
-            sysTenantService.requireAvailableTenant(SystemConstants.DEFAULT_TENANT_ID);
-            return SystemConstants.DEFAULT_TENANT_ID;
-        }
-        SysTenant tenant = sysTenantService.getByCode(tenantCode.trim());
-        if (tenant == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "租户不存在或已禁用");
+        // 仅兼容旧客户端省略编码。显式提交的企业编码查询失败时不能退回平台。
+        String code = tenantCode == null ? "default" : tenantCode;
+        SysTenant tenant = sysTenantService.getByCode(code);
+        // 平台编码与平台 ID 必须一一对应，防止错误配置把企业账号解析到平台。
+        if (tenant == null || tenant.getId() == null || !code.equals(tenant.getCode())
+                || "default".equals(code) != SystemConstants.DEFAULT_TENANT_ID.equals(tenant.getId())) {
+            throw loginFailed();
         }
         return tenant.getId();
+    }
+
+    private BizException loginFailed() {
+        return new BizException(ResultCode.USERNAME_OR_PASSWORD_ERROR, "企业编码、用户名或密码错误");
     }
 
     @Override

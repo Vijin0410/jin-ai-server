@@ -6,9 +6,10 @@ import { useAuthStore } from '@/store/useAuthStore';
  */
 export function ProtectedRoute() {
   const token = useAuthStore((state) => state.token);
+  const resetRequired = useAuthStore((state) => state.user?.pwdResetRequired);
   const location = useLocation();
 
-  if (!token) {
+  if (!token || resetRequired) {
     return <Navigate replace state={{ from: location.pathname + location.search }} to="/login" />;
   }
 

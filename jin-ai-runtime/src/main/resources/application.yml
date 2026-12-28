@@ -3,6 +3,14 @@ server:
   address: ${RUNTIME_BIND:127.0.0.1}
 
 spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+        import-check:
+          enabled: false
   application:
     name: jin-ai-runtime
 

@@ -28,7 +28,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @Operation(summary = "租户登录")
+    @Operation(summary = "平台或企业登录")
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginForm form) {
         return Result.success(authService.login(form));

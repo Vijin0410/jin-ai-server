@@ -1,7 +1,7 @@
 import { z } from 'zod';
 export const tenantSchema = z.object({
-  name: z.string().trim().min(1, '租户名称不能为空').max(64, '租户名称最多64字'),
-  code: z.string().trim().min(1, '租户编码不能为空').max(64, '租户编码最多64字'),
+  name: z.string().trim().min(1, '企业名称不能为空').max(64, '企业名称最多64字'),
+  code: z.string().trim().min(1, '企业编码不能为空').max(64, '企业编码最多64字'),
   contact: z.string().trim().max(64).optional(),
   phone: z
     .string()

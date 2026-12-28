@@ -3,12 +3,12 @@ import { BookOpen, Building2, ListTree, Network, ShieldCheck, Users } from 'luci
 /** 首页与主导航使用同一份入口。平台级操作不依赖顶部的目标租户。 */
 export const systemEntries = [
   {
-    title: '租户管理',
+    title: '企业管理',
     path: '/system/tenants',
     permission: 'system:tenant:list',
     icon: Building2,
     platform: true,
-    description: '开通租户，维护租户资料和启用状态。',
+    description: '开通企业账号，维护企业资料与启用状态。',
   },
   {
     title: '菜单管理',

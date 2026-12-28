@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  📖 解释：Jin AI 的管理页面与问答工作台共用品牌色。
+  📖 解释：Jin AI 的登录页与应用平台共用品牌色。
   业务组件优先用 app-*，避免再散落 emerald 硬编码。
 */
 @theme {

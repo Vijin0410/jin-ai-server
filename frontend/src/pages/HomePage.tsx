@@ -1,4 +1,4 @@
-/** 工作台按登录权限列出入口，区分平台管理与租户内操作，数据来自当前会话。 */
+/** 首页按登录权限列出入口，区分平台管理与组织内操作，数据来自当前会话。 */
 import { ArrowUpRight, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { systemEntries } from '@/features/system/model/navigation';
@@ -17,8 +17,13 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-[1120px] space-y-8">
       <section className="rounded-2xl bg-linear-to-br from-[#25215c] to-[#5142bd] p-6 text-white shadow-sm sm:p-8">
-        <p className="text-sm font-medium text-indigo-200">工作台</p>
-        <div className="mt-4 flex flex-wrap items-center gap-4">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Jin AI · 企业级 AI 应用平台
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-indigo-100">
+          管理企业成员与角色，按组织划分平台访问权限。
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5">
           <span
             aria-hidden="true"
             className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15 text-xl font-semibold ring-1 ring-white/20"
@@ -26,7 +31,7 @@ export function HomePage() {
             {name.slice(0, 1)}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-semibold sm:text-2xl">欢迎回来，{name}</h1>
+            <p className="truncate text-lg font-semibold">{name}</p>
             <p className="mt-1 truncate text-sm text-indigo-100">
               {user?.username} · {root ? '平台管理员' : user?.roles.join(' / ') || '暂无角色'}
             </p>
@@ -34,9 +39,9 @@ export function HomePage() {
           <div className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 sm:w-auto">
             <Building2 aria-hidden="true" className="size-5 shrink-0 text-indigo-200" />
             <div>
-              <p className="text-xs text-indigo-200">{root ? '当前管理范围' : '所属租户'}</p>
+              <p className="text-xs text-indigo-200">{root ? '当前管理范围' : '所属组织'}</p>
               <p className="mt-1 text-sm font-semibold break-all">
-                {targetId ? `租户 ID · ${targetId}` : root ? '平台' : '暂无'}
+                {targetId ? `组织 ID · ${targetId}` : root ? '平台' : '暂无'}
               </p>
             </div>
           </div>
@@ -54,10 +59,10 @@ export function HomePage() {
         return (
           <section key={String(platform)}>
             <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h2 className="text-lg font-semibold">{platform ? '平台管理' : '租户工作区'}</h2>
+              <h2 className="text-lg font-semibold">{platform ? '平台管理' : '组织管理'}</h2>
               {root && !platform && !tenantId && (
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  请先在顶部选择要管理的租户。
+                  请先在顶部选择要管理的组织。
                 </p>
               )}
             </div>

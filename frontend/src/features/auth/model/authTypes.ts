@@ -1,11 +1,11 @@
 export interface LoginFormValues {
-  tenantCode?: string;
+  tenantCode: string;
   username: string;
   password: string;
 }
 
-/** 登录入口：admin=平台管理（默认租户），tenant=租户工作台（选择租户） */
-export type LoginVariant = 'admin' | 'tenant';
+/** 登录方式仅用于客户端表单校验和输入提示，权限由服务端决定。 */
+export type LoginVariant = 'platform' | 'enterprise';
 
 export interface LoginResponse {
   token: string;

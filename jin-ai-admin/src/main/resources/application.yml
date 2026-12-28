@@ -2,18 +2,27 @@ server:
   port: ${ADMIN_PORT:8091}
   address: ${ADMIN_BIND:127.0.0.1}
 spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+        import-check:
+          enabled: false
   application:
     name: jin-ai-admin
   datasource:
-    url: ${DB_URL:jdbc:postgresql://127.0.0.1:15432/jin_ai_admin}
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/jin_ai_admin}
     username: ${DB_USERNAME:jin_ai_admin}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:16379}
-      database: ${REDIS_DATABASE:0}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:2}
   servlet:
     multipart:
       max-file-size: 10MB
@@ -40,7 +49,6 @@ wj:
       ignore-urls:
         - /actuator/health
         - /auth/login
-        - /api/v1/tenants/options-public
         - /doc.html
         - /webjars/**
         - /v3/api-docs/**
@@ -65,11 +73,11 @@ wj:
     version: "@project.version@"
   minio:
     enabled: ${MINIO_ENABLED:false}
-    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
     access-key: ${MINIO_ACCESS_KEY:}
     secret-key: ${MINIO_SECRET_KEY:}
     bucket: ${MINIO_BUCKET:jin-ai-server}
-    create-bucket-if-missing: true
+    create-bucket-if-missing: false
     public-read: false
     tenant-path: true
     endpoint-enabled: false

@@ -27,6 +27,7 @@ export function TenantPage() {
   const {
     register,
     reset,
+    setError: setFieldError,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<TenantValues>({
@@ -64,6 +65,10 @@ export function TenantPage() {
     });
   };
   const save = handleSubmit(async (values) => {
+    if (editing?.code !== 'default' && values.code.toLowerCase() === 'default') {
+      setFieldError('code', { message: 'default 为平台保留编码' });
+      return;
+    }
     const payload = {
       name: values.name,
       code: values.code,
@@ -87,12 +92,12 @@ export function TenantPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">租户管理</h1>
-        {allowed('system:tenant:add') && <Button onClick={() => open(null)}>开通租户</Button>}
+        <h1 className="text-xl font-semibold">企业管理</h1>
+        {allowed('system:tenant:add') && <Button onClick={() => open(null)}>开通企业</Button>}
       </div>
       <Input
         clearable
-        placeholder="搜索租户名称或编码"
+        placeholder="搜索企业名称或编码"
         value={keyword}
         onChange={(e) => {
           setKeyword(e.target.value);
@@ -136,7 +141,7 @@ export function TenantPage() {
       <Modal
         open={editing !== undefined}
         onClose={() => setEditing(undefined)}
-        title={editing ? '编辑租户' : '开通租户'}
+        title={editing ? '编辑企业' : '开通企业'}
         footer={
           <Button loading={isSubmitting} onClick={() => void save()}>
             保存
@@ -147,11 +152,15 @@ export function TenantPage() {
           {(['name', 'code', 'contact', 'phone'] as const).map((name, i) => (
             <Field
               key={name}
-              label={['租户名称', '租户编码', '联系人', '手机号'][i]}
+              label={['企业名称', '企业编码', '联系人', '手机号'][i]}
               error={errors[name]?.message}
               required={i < 2}
             >
-              <Input invalid={Boolean(errors[name])} {...register(name)} />
+              <Input
+                readOnly={name === 'code' && editing?.code === 'default'}
+                invalid={Boolean(errors[name])}
+                {...register(name)}
+              />
             </Field>
           ))}
           <Field label="状态">
@@ -184,8 +193,8 @@ export function TenantPage() {
       </Modal>
       <ConfirmDialog
         open={deleting !== null}
-        title="删除租户"
-        description="删除后该租户账号将无法登录，请确认。"
+        title="删除企业"
+        description="删除后该企业账号将无法登录，请确认。"
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
           if (!deleting) return;

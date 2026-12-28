@@ -29,7 +29,6 @@ import type {
   DictTypeOption,
   DictTypePageQuery,
   DictTypePageVO,
-  TenantLoginOption,
 } from '@/features/system/model/dictTypes';
 
 export type { DictTypeOption } from '@/features/system/model/dictTypes';
@@ -219,11 +218,6 @@ export const tenantApi = {
   /** 租户下拉（鉴权，value=租户ID）：ROOT 跨租户筛选用 */
   options(): Promise<TenantOption[]> {
     return get<TenantOption[]>('/api/v1/tenants/options');
-  },
-
-  /** 登录页公开租户下拉（无需鉴权）：value=租户编码 code，label=租户名称 */
-  optionsPublic(): Promise<TenantLoginOption[]> {
-    return get<TenantLoginOption[]>('/api/v1/tenants/options-public');
   },
 };
 

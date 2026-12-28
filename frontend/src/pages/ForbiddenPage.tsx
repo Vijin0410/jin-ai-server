@@ -15,7 +15,7 @@ export function ForbiddenPage() {
         </p>
         <Link to="/">
           <Button className="mt-6" variant="secondary">
-            返回工作台
+            返回平台首页
           </Button>
         </Link>
       </div>

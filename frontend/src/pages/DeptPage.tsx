@@ -161,7 +161,7 @@ function DeptFormDialog({
 
   return (
     <Modal
-      description="部门为租户内可选组织维度，用于用户归属与数据权限。"
+      description="部门用于划分成员归属和数据可见范围。"
       footer={
         <>
           <Button onClick={onClose} variant="secondary">
@@ -335,7 +335,7 @@ export function DeptPage() {
         <div>
           <h1 className="text-lg font-semibold">部门管理</h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            维护租户内部门树，用于用户归属与数据权限。
+            维护企业部门结构，设置成员归属与数据权限。
           </p>
         </div>
         {hasPermission('system:dept:add') ? (
@@ -384,7 +384,7 @@ export function DeptPage() {
         data={flatTree}
         rowKey={(node) => node.id}
         loading={loading}
-        empty={<EmptyState title="暂无部门" description="租户内还没有部门，点击新增创建。" />}
+        empty={<EmptyState title="暂无部门" description="当前组织还没有部门，点击新增创建。" />}
       />
 
       {modalMode ? (

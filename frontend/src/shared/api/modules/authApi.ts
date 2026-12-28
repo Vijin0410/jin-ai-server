@@ -41,7 +41,7 @@ export const authApi = {
     const body = {
       username: payload.username,
       password: payload.password,
-      tenantCode: payload.tenantCode?.trim() || undefined,
+      tenantCode: payload.tenantCode,
     };
     const response = await post<LoginResponse, typeof body>('/auth/login', body);
     return {

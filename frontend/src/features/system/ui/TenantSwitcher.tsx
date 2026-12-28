@@ -27,7 +27,7 @@ export function TenantSwitcher() {
         if (active) setOptions(items);
       })
       .catch(() => {
-        if (active) setError('租户加载失败');
+        if (active) setError('组织加载失败');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -59,14 +59,14 @@ export function TenantSwitcher() {
           </Button>
         ) : (
           <Select
-            aria-label="当前管理租户"
+            aria-label="当前管理组织"
             className="w-40 max-w-full sm:w-52"
             disabled={loading}
             value={tenantId}
             onChange={(event) => changeTenant(event.target.value)}
           >
-            <option value="">{loading ? '正在加载租户…' : '平台管理 · 请选择租户'}</option>
-            {!loading && options.length === 0 ? <option disabled>暂无可用租户</option> : null}
+            <option value="">{loading ? '正在加载组织…' : '平台 · 请选择组织'}</option>
+            {!loading && options.length === 0 ? <option disabled>暂无可用组织</option> : null}
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -76,8 +76,8 @@ export function TenantSwitcher() {
         )}
         {!error ? (
           <Button
-            aria-label="刷新可用租户"
-            title="刷新可用租户"
+            aria-label="刷新可用组织"
+            title="刷新可用组织"
             className="size-9 shrink-0 px-0"
             variant="ghost"
             disabled={loading}
@@ -88,7 +88,7 @@ export function TenantSwitcher() {
       </div>
       <ConfirmDialog
         open={pendingTenant !== null}
-        title="切换租户"
+        title="切换组织"
         description="切换后将关闭当前详情和弹窗，未保存的表单会被清空。"
         confirmLabel="确认切换"
         onCancel={() => setPendingTenant(null)}
