@@ -1,0 +1,17 @@
+server:
+  port: ${RUNTIME_PORT:8092}
+  address: ${RUNTIME_BIND:127.0.0.1}
+
+spring:
+  application:
+    name: jin-ai-runtime
+
+# P0 仅装载 Spring AI 库，无模型自动配置、凭证或业务端点。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

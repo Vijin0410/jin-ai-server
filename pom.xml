@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.wangjin.ai</groupId>
+    <artifactId>jin-ai-server</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>jin-ai-server</name>
+    <description>多租户 AI 平台 · 网关、管理服务与 AI 运行服务</description>
+
+    <modules>
+        <module>jin-ai-system</module>
+        <module>jin-ai-auth</module>
+        <module>jin-ai-admin</module>
+        <module>jin-ai-runtime</module>
+        <module>jin-ai-gateway</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <spring-cloud.version>2025.0.3</spring-cloud.version>
+        <spring-ai.version>1.1.8</spring-ai.version>
+        <wj-framework.version>1.0.0-SNAPSHOT</wj-framework.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 管理端适配 Spring Data Redis 3.5 与 Spring Framework 6.2，保留框架自身版本。 -->
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>3.52.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>2.8.17</version>
+            </dependency>
+            <dependency>
+                <groupId>com.wangjin.ai</groupId>
+                <artifactId>jin-ai-system</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.wangjin.ai</groupId>
+                <artifactId>jin-ai-auth</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

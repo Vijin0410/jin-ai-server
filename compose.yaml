@@ -1,0 +1,49 @@
+# 仅供本机开发，Java 应用在宿主机运行。
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: jin_ai_admin
+      POSTGRES_USER: jin_ai_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在本地 .env 或环境变量中设置 DB_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      # 官方镜像仅在首次初始化空数据卷时按文件名顺序执行脚本。
+      - type: bind
+        source: ./jin-ai-admin/src/main/resources/schema.sql
+        target: /docker-entrypoint-initdb.d/01-schema.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./jin-ai-admin/src/main/resources/init_data.sql
+        target: /docker-entrypoint-initdb.d/02-init_data.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      # 用 TCP 探测，避免将执行初始化脚本的临时实例误判为就绪。
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "jin_ai_admin", "-d", "jin_ai_admin"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    # 本地开发不设置 Redis 密码，仅发布到宿主机回环地址。
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:

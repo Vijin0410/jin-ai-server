@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  📖 解释：Jin AI 的管理页面与问答工作台共用品牌色。
+  业务组件优先用 app-*，避免再散落 emerald 硬编码。
+*/
+@theme {
+  /*
+    字体栈：保持系统字体（不引入外部字体包/CDN，符合不引第三方依赖精神）。
+    中文优先 PingFang SC（mac）/ Microsoft YaHei（Windows），英文走 system-ui。
+  */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --color-app-ink: #1c2038;
+  --color-app-line: #e3e5ef;
+  --color-app-paper: #f7f8fc;
+  --color-app-panel: #ffffff;
+  --color-app-accent: #5947d5;
+  --color-app-warm: #d3a58e;
+  --color-app-plum: #302431;
+  --color-app-lilac: #eeebff;
+  --color-app-cream: #f1e7dc;
+
+  /*
+    状态色：统一 Badge / Button / EmptyState / 错误页色调。
+    消除存量 emerald / violet / amber 散落硬编码，业务状态用色走这套语义。
+    success=启用·正常·已支付·增加；warning=待确认·预警·低库存；
+    danger=停用·退款·扣除·不足；info=信息标签·部分退款。
+  */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #f43f5e;
+  --color-info: #0ea5e9;
+}
+
+html {
+  min-width: 320px;
+  background: #f7f8fc;
+  color: #1c2038;
+  font-family: var(--font-sans);
+}
+
+html.dark {
+  background: #14121c;
+  color: #f3eef8;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background: #ded2ee;
+  color: #302431;
+}
+
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes app-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes app-light {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateX(-12px);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(12px);
+  }
+}
+
+/* Drawer 入场动画（右侧滑入 + 遮罩淡入）。reduced-motion 由 motion-reduce:animate-none 关闭。 */
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

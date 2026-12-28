@@ -1,0 +1,83 @@
+# Maven / JVM（各层模块及独立示例均适用，保留 .mvn/wrapper 配置）
+target/
+pom-xml-flattened
+.flattened-pom.xml
+*.class
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# 前端依赖、构建产物与工具缓存（保留 package-lock.json 等锁文件）
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+.cache/
+.npm/
+.pnpm-store/
+.eslintcache
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# 日志、进程与临时文件
+logs/
+*.log
+*.err
+*.pid
+*.pid.lock
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# 本地环境与覆盖配置；示例配置可提交
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.local.yml
+*.local.yaml
+*.local.properties
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# 私钥、证书容器与本机 Agent 设置；保留 .claude/skills
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/.claude/settings.local.json
+
+# Python 脚本运行缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.kotlin/
+
+# IDE 与操作系统
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.code-workspace
+out/
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+.local/

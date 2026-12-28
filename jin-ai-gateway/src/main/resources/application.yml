@@ -1,0 +1,39 @@
+server:
+  port: ${GATEWAY_PORT:8090}
+  address: ${GATEWAY_BIND:127.0.0.1}
+
+spring:
+  application:
+    name: jin-ai-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 15s
+          routes:
+            - id: admin-api
+              uri: ${ADMIN_URI:http://127.0.0.1:8091}
+              predicates:
+                - Path=/auth/**,/api/v1/**
+            # 运行服务当前只转发健康状态。业务路由等服务间鉴权落地后逐项启用。
+            - id: runtime-health
+              uri: ${RUNTIME_URI:http://127.0.0.1:8092}
+              predicates:
+                - Path=/runtime/health
+                - Method=GET
+              filters:
+                - SetPath=/actuator/health
+                - RemoveRequestHeader=Authorization
+                - RemoveRequestHeader=Cookie
+                - RemoveRequestHeader=X-Tenant-Id
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
