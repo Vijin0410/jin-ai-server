@@ -1,6 +1,6 @@
 # Jin AI · 企业级 AI 应用平台
 
-`jin-ai-server` 用一个仓库管理 React 控制台与三个独立 Java 服务。当前提供平台登录、企业登录、角色与权限管理。运行服务已引入 Spring AI，当前只提供健康检查。模型调用、RAG 与理发店系统接入按[开发计划](docs/implementation-plan.md)推进。
+`jin-ai-server` 用一个仓库管理 React 控制台与三个独立 Java 服务。当前提供平台登录、企业登录、角色与权限管理、[接入方登记与企业映射](docs/rag-design.md#client-registration)。运行服务已引入 Spring AI，当前只提供健康检查。模型调用、RAG 与理发店系统接入按[开发计划](docs/implementation-plan.md)推进。
 
 [Nacos Docker 部署手册](docs/deployment/nacos-deployment.md) · [技术架构](docs/architecture.md) · [文档索引](docs/README.md) · [验收记录](docs/archive/completed-work-2026.md)
 
@@ -44,7 +44,7 @@ python scripts/nacos_dev.py check
 
 1. 准备 JDK 17、Maven 3.6.3+、Node.js 22.12+、npm、Python 3.10+。管理端依赖同级 `wj-framework` 或内部制品仓库。Docker Compose v2 用于本地 Nacos。
 2. 首次使用时复制 [.env.example](.env.example) 为 `.env`，填写连接参数、独立的管理员及普通用户初始密码、至少 32 字节的随机 JWT 密钥。已有文件无需覆盖。脚本读取无引号的 KEY=value，进程环境变量优先。
-3. 在 PostgreSQL 创建由专用角色持有的新库。**仅空库**依次执行 [schema.sql](jin-ai-admin/src/main/resources/schema.sql) 和 [init_data.sql](jin-ai-admin/src/main/resources/init_data.sql)，开发空库也可用 [data.sql](jin-ai-admin/src/main/resources/data.sql) 代替后者。已恢复备份的库跳过初始化。应用 SQL 自动初始化为 never。
+3. 在 PostgreSQL 创建由专用角色持有的新库。**仅空库**依次执行 [schema.sql](jin-ai-admin/src/main/resources/schema.sql) 和 [init_data.sql](jin-ai-admin/src/main/resources/init_data.sql)，开发空库也可用 [data.sql](jin-ai-admin/src/main/resources/data.sql) 代替后者。既有管理库按版本顺序执行 [sql/update.sql](sql/update.sql) 中尚未应用的区块，菜单授权变更后重新登录。应用 SQL 自动初始化为 never。
 4. 为 Redis 选择未使用的逻辑库。逻辑库仅区分键空间，仍共享内存、运维权限与故障范围。启用 MinIO 时先创建私有桶及仅有该桶访问权的服务账号，再设置 `MINIO_ENABLED=true`。其他系统使用各自的桶。
 5. 按下方命令构建，首次使用 Nacos 先按[部署手册](docs/deployment/nacos-deployment.md)初始化。只用直连可跳过 Nacos。
 
