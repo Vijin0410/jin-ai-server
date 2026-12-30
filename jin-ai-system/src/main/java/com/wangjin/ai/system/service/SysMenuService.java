@@ -27,4 +27,6 @@ public interface SysMenuService extends IService<SysMenu> {
     void deleteMenu(List<Long> ids);
 
     Set<String> listRolePerms(Set<String> roles);
+
+    Set<String> listClientPerms(Long userId);
 }

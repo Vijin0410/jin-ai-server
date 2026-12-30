@@ -1,6 +1,7 @@
 package com.wangjin.ai.system.service.impl;
 
 import com.wangjin.ai.system.model.vo.RoleDetailVO;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -9,12 +10,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wangjin.common.constant.SystemConstants;
 import com.wangjin.common.enums.DataScopeEnum;
+import com.wangjin.common.security.context.UserContext;
 import com.wangjin.common.security.util.SecurityUtils;
 import com.wangjin.common.web.model.Option;
 import com.wangjin.ai.system.constant.RoleCodes;
 import com.wangjin.ai.system.converter.RoleConverter;
 import com.wangjin.ai.system.mapper.SysRoleMapper;
 import com.wangjin.ai.system.model.entity.SysRole;
+import com.wangjin.ai.system.model.entity.SysMenu;
 import com.wangjin.ai.system.model.entity.SysRoleMenu;
 import com.wangjin.ai.system.model.entity.SysUser;
 import com.wangjin.ai.system.model.entity.SysUserRole;
@@ -22,14 +25,17 @@ import com.wangjin.ai.system.model.form.RoleForm;
 import com.wangjin.ai.system.model.query.RolePageQuery;
 import com.wangjin.ai.system.model.vo.RolePageVO;
 import com.wangjin.ai.system.service.SysRoleMenuService;
+import com.wangjin.ai.system.service.SysMenuService;
 import com.wangjin.ai.system.service.SysRoleService;
 import com.wangjin.ai.system.service.SysUserRoleService;
 import com.wangjin.ai.system.service.SysUserService;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -40,15 +46,17 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     private final SysUserRoleService userRoleService;
     private final SysUserService userService;
     private final RoleConverter roleConverter;
+    private final SysMenuService menuService;
 
     public SysRoleServiceImpl(SysRoleMenuService roleMenuService,
                               SysUserRoleService userRoleService,
                               @Lazy SysUserService userService,
-                              RoleConverter roleConverter) {
+                              RoleConverter roleConverter, SysMenuService menuService) {
         this.roleMenuService = roleMenuService;
         this.userRoleService = userRoleService;
         this.userService = userService;
         this.roleConverter = roleConverter;
+        this.menuService = menuService;
     }
 
     @Override
@@ -153,8 +161,23 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean updateRoleMenus(Long roleId, Integer type, List<Long> menuIds) {
-        Assert.notNull(this.getById(roleId), "角色不存在或不属于当前租户");
+        SysRole role = this.getById(roleId);
+        Assert.notNull(role, "角色不存在或不属于当前租户");
+        boolean platformGrant = SecurityUtils.isRoot() && SystemConstants.DEFAULT_TENANT_ID.equals(UserContext.getTenantId())
+                && SystemConstants.DEFAULT_TENANT_ID.equals(role.getTenantId()) && Integer.valueOf(1).equals(type);
+        if (!platformGrant) {
+            Set<Long> previous = new HashSet<>(roleMenuService.listMenuIdsByRoleId(roleId, type));
+            Set<Long> requested = CollUtil.isEmpty(menuIds) ? Set.of() : new HashSet<>(menuIds);
+            Set<Long> changed = new HashSet<>(previous);
+            changed.addAll(requested);
+            changed.removeIf(id -> previous.contains(id) && requested.contains(id));
+            if (!changed.isEmpty() && menuService.exists(new LambdaQueryWrapper<SysMenu>()
+                    .in(SysMenu::getId, changed).likeRight(SysMenu::getPerm, "ai:client:"))) {
+                throw new AccessDeniedException("仅平台管理员可向平台角色分配或撤销接入权限");
+            }
+        }
         return roleMenuService.updateRoleMenus(roleId, type, menuIds);
     }
 

@@ -138,6 +138,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu> impl
     }
 
     @Override
+    public Set<String> listClientPerms(Long userId) {
+        return baseMapper.listClientPerms(userId);
+    }
+
+    @Override
     public Set<String> listRolePerms(Set<String> roles) {
         if (CollUtil.isEmpty(roles)) {
             return Collections.emptySet();

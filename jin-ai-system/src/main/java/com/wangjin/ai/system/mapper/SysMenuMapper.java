@@ -15,4 +15,6 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
     List<RouteBO> listRoutes();
 
     Set<String> listRolePerms(@Param("roles") Set<String> roles);
+
+    Set<String> listClientPerms(@Param("userId") Long userId);
 }

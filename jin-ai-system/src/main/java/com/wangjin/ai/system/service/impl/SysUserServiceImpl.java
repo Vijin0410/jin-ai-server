@@ -325,7 +325,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         Set<String> roles = info.getRoles() == null ? Collections.emptySet() : new HashSet<>(info.getRoles());
         info.setRoles(roles);
         if (CollUtil.isNotEmpty(roles)) {
-            info.setPerms(menuService.listRolePerms(roles));
+            Set<String> permissions = new HashSet<>(menuService.listRolePerms(roles));
+            if (!SystemConstants.DEFAULT_TENANT_ID.equals(tenantId)) {
+                permissions.removeIf(perm -> perm.startsWith("ai:client:"));
+            }
+            info.setPerms(permissions);
             Integer maxScope = roleService.getMaxDataRangeDataScope(roles);
             if (roles.stream().anyMatch(r -> GlobalConstants.ROOT_ROLE_CODE.equalsIgnoreCase(r))) {
                 maxScope = DataScopeEnum.ALL.getValue();

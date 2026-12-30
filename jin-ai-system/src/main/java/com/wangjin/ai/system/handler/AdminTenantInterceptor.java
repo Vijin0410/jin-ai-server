@@ -60,6 +60,7 @@ public class AdminTenantInterceptor implements AsyncHandlerInterceptor {
 
     private boolean isPlatformPath(String path) {
         return path.startsWith("/auth/")
+                || path.equals("/api/v1/ai/clients") || path.startsWith("/api/v1/ai/clients/")
                 || path.equals("/api/v1/tenants") || path.startsWith("/api/v1/tenants/")
                 || path.equals("/api/v1/menus") || path.startsWith("/api/v1/menus/")
                 || path.equals("/api/v1/users/me") || path.startsWith("/api/v1/users/me/")
