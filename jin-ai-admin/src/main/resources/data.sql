@@ -89,6 +89,17 @@ INSERT INTO sys_menu(id,parent_id,name,type,tree_path,meta,perm, tenant_id,delet
 VALUES (2505,25,'tenant_delete',4,'0,10,25','{"title":"delete"}','system:tenant:delete', 1,0) ON CONFLICT DO NOTHING;
 INSERT INTO sys_menu(id,parent_id,name,type,tree_path,meta,perm, tenant_id,deleted)
 VALUES (2506,25,'tenant_status',4,'0,10,25','{"title":"status"}','system:tenant:status', 1,0) ON CONFLICT DO NOTHING;
+INSERT INTO sys_menu(id,parent_id,name,type,path,component,tree_path,meta,tenant_id,deleted)
+VALUES (26,10,'aiClient',1,'clients','system/client/index','0,10','{"title":"接入系统","rank":26}',1,0)
+ON CONFLICT DO NOTHING;
+INSERT INTO sys_menu(id,parent_id,name,type,tree_path,meta,perm,tenant_id,deleted) VALUES
+    (2601,26,'client_list',4,'0,10,26','{"title":"查看接入与校验映射"}','ai:client:list',1,0),
+    (2602,26,'client_add',4,'0,10,26','{"title":"登记接入方"}','ai:client:add',1,0),
+    (2603,26,'client_edit',4,'0,10,26','{"title":"变更信任配置"}','ai:client:edit',1,0),
+    (2604,26,'client_status',4,'0,10,26','{"title":"启停接入方"}','ai:client:status',1,0),
+    (2605,26,'client_map',4,'0,10,26','{"title":"管理企业映射"}','ai:client:map',1,0),
+    (2606,26,'client_audit',4,'0,10,26','{"title":"查看变更记录"}','ai:client:audit',1,0)
+ON CONFLICT DO NOTHING;
 INSERT INTO sys_role_menu(role_id,menu_id,type) SELECT 1,id,1 FROM sys_menu WHERE deleted=0 ON CONFLICT DO NOTHING;
 INSERT INTO sys_dict_type(id,name,code,status,group_code, tenant_id,deleted) VALUES (1,'性别','gender',1,'system', 1,0) ON CONFLICT DO NOTHING;
 INSERT INTO sys_dict_type(id,name,code,status,group_code, tenant_id,deleted) VALUES (2,'通用状态','status',1,'system', 1,0) ON CONFLICT DO NOTHING;

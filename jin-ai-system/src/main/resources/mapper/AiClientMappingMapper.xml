@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wangjin.ai.system.mapper.AiClientMappingMapper">
+
+    <select id="mappingPage" resultType="com.wangjin.ai.system.model.vo.AiClientMappingVO">
+        SELECT m.id, m.external_tenant_id, m.target_tenant_id, t.name AS target_tenant_name,
+               m.status, m.revision
+        FROM ai_client_mapping m
+        LEFT JOIN sys_tenant t ON t.id = m.target_tenant_id AND t.deleted = 0
+        WHERE m.client_id = #{clientId} AND m.deleted = 0
+        ORDER BY m.status DESC, m.id DESC
+    </select>
+    <!-- PostgreSQL：同一条语句校验接入方、外部企业号、映射和企业有效期。 -->
+    <select id="activeBindings" resultType="com.wangjin.ai.system.model.bo.ClientBinding">
+        SELECT c.client_id, m.external_tenant_id, m.target_tenant_id, c.trust_ref, c.key_version
+        FROM ai_client c
+        JOIN ai_client_mapping m ON m.client_id = c.client_id
+        JOIN sys_tenant t ON t.id = m.target_tenant_id
+        WHERE c.id = #{id} AND c.status = 1 AND c.deleted = 0
+          AND m.external_tenant_id = #{externalTenantId} AND m.status = 1 AND m.deleted = 0
+          AND t.status = 1 AND t.deleted = 0 AND t.id &gt; 1
+          AND (t.expire_time IS NULL OR t.expire_time &gt; (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Shanghai'))
+        LIMIT 2
+    </select>
+</mapper>

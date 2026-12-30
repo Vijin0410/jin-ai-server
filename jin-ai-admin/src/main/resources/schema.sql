@@ -291,3 +291,93 @@ COMMENT ON COLUMN sys_file.create_time IS '创建时间';
 COMMENT ON COLUMN sys_file.update_by IS '更新人ID';
 COMMENT ON COLUMN sys_file.update_time IS '更新时间';
 COMMENT ON COLUMN sys_file.deleted IS '逻辑删除（0=未删除 1=已删除）';
+
+-- PostgreSQL：三张登记表都归平台租户管理，目标企业只保存在 target_tenant_id。
+CREATE TABLE IF NOT EXISTS ai_client (
+    id            bigint PRIMARY KEY,
+    tenant_id     bigint NOT NULL CHECK (tenant_id = 1),
+    client_id     varchar(64) NOT NULL UNIQUE,
+    name          varchar(64) NOT NULL,
+    trust_ref     varchar(64) NOT NULL,
+    key_version   varchar(32) NOT NULL,
+    status        integer NOT NULL DEFAULT 0 CHECK (status IN (0, 1)),
+    revision      integer NOT NULL DEFAULT 0,
+    create_by     bigint NOT NULL,
+    create_time   timestamp NOT NULL,
+    update_by     bigint NOT NULL,
+    update_time   timestamp NOT NULL,
+    deleted       integer NOT NULL DEFAULT 0
+);
+COMMENT ON TABLE ai_client IS '平台登记的业务接入方';
+COMMENT ON COLUMN ai_client.id IS '接入方记录ID';
+COMMENT ON COLUMN ai_client.tenant_id IS '管理记录所属平台租户ID';
+COMMENT ON COLUMN ai_client.client_id IS '接入方标识';
+COMMENT ON COLUMN ai_client.name IS '接入方名称';
+COMMENT ON COLUMN ai_client.trust_ref IS '部署环境中的信任配置别名';
+COMMENT ON COLUMN ai_client.key_version IS '登记的公钥版本';
+COMMENT ON COLUMN ai_client.status IS '接入方状态（1启用 0停用）';
+COMMENT ON COLUMN ai_client.revision IS '变更版本号';
+COMMENT ON COLUMN ai_client.create_by IS '创建人ID';
+COMMENT ON COLUMN ai_client.create_time IS '创建时间';
+COMMENT ON COLUMN ai_client.update_by IS '更新人ID';
+COMMENT ON COLUMN ai_client.update_time IS '更新时间';
+COMMENT ON COLUMN ai_client.deleted IS '逻辑删除（0未删除 1已删除）';
+
+CREATE TABLE IF NOT EXISTS ai_client_mapping (
+    id                  bigint PRIMARY KEY,
+    tenant_id           bigint NOT NULL CHECK (tenant_id = 1),
+    client_id           varchar(64) NOT NULL REFERENCES ai_client(client_id),
+    external_tenant_id  varchar(64) NOT NULL,
+    target_tenant_id    bigint NOT NULL REFERENCES sys_tenant(id) CHECK (target_tenant_id > 1),
+    status              integer NOT NULL DEFAULT 1 CHECK (status IN (0, 1)),
+    revision            integer NOT NULL DEFAULT 0,
+    create_by           bigint NOT NULL,
+    create_time         timestamp NOT NULL,
+    update_by           bigint NOT NULL,
+    update_time         timestamp NOT NULL,
+    deleted             integer NOT NULL DEFAULT 0,
+    UNIQUE (client_id, external_tenant_id, target_tenant_id)
+);
+-- 同一来源只能有一个启用的目标。保留已停用的映射，恢复时也要通过唯一索引。
+CREATE UNIQUE INDEX IF NOT EXISTS uk_ai_client_mapping_active
+    ON ai_client_mapping (client_id, external_tenant_id) WHERE status = 1 AND deleted = 0;
+COMMENT ON TABLE ai_client_mapping IS '接入方外部企业与平台企业的映射';
+COMMENT ON COLUMN ai_client_mapping.id IS '映射记录ID';
+COMMENT ON COLUMN ai_client_mapping.tenant_id IS '管理记录所属平台租户ID';
+COMMENT ON COLUMN ai_client_mapping.client_id IS '接入方标识';
+COMMENT ON COLUMN ai_client_mapping.external_tenant_id IS '外部企业号';
+COMMENT ON COLUMN ai_client_mapping.target_tenant_id IS '目标平台企业ID';
+COMMENT ON COLUMN ai_client_mapping.status IS '映射状态（1启用 0停用）';
+COMMENT ON COLUMN ai_client_mapping.revision IS '变更版本号';
+COMMENT ON COLUMN ai_client_mapping.create_by IS '创建人ID';
+COMMENT ON COLUMN ai_client_mapping.create_time IS '创建时间';
+COMMENT ON COLUMN ai_client_mapping.update_by IS '更新人ID';
+COMMENT ON COLUMN ai_client_mapping.update_time IS '更新时间';
+COMMENT ON COLUMN ai_client_mapping.deleted IS '逻辑删除（0未删除 1已删除）';
+
+CREATE TABLE IF NOT EXISTS ai_client_audit (
+    id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tenant_id           bigint NOT NULL CHECK (tenant_id = 1),
+    client_id           varchar(64) NOT NULL REFERENCES ai_client(client_id),
+    action              varchar(32) NOT NULL,
+    external_tenant_id  varchar(64),
+    target_tenant_id    bigint,
+    previous_version    varchar(32),
+    key_version         varchar(32) NOT NULL,
+    operator_id         bigint NOT NULL,
+    operator_name       varchar(64) NOT NULL,
+    create_time         timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ai_client_audit_history ON ai_client_audit (client_id, id DESC);
+COMMENT ON TABLE ai_client_audit IS '平台接入与映射变更审计';
+COMMENT ON COLUMN ai_client_audit.id IS '审计记录ID';
+COMMENT ON COLUMN ai_client_audit.tenant_id IS '管理记录所属平台租户ID';
+COMMENT ON COLUMN ai_client_audit.client_id IS '接入方标识';
+COMMENT ON COLUMN ai_client_audit.action IS '变更动作';
+COMMENT ON COLUMN ai_client_audit.external_tenant_id IS '外部企业号';
+COMMENT ON COLUMN ai_client_audit.target_tenant_id IS '目标平台企业ID';
+COMMENT ON COLUMN ai_client_audit.previous_version IS '变更前公钥版本';
+COMMENT ON COLUMN ai_client_audit.key_version IS '操作时登记的公钥版本';
+COMMENT ON COLUMN ai_client_audit.operator_id IS '操作人ID';
+COMMENT ON COLUMN ai_client_audit.operator_name IS '操作人账号';
+COMMENT ON COLUMN ai_client_audit.create_time IS '操作时间';
