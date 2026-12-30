@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>向量如何找到退款制度 · Jin AI 学习实验</title>
+<style>
+  :root {
+    --paper:#f4f5f8; --background:#fff; --foreground:#17213a; --sub:#535f76;
+    --pos:#2856cb; --neg:#bf4c19; --line:#dbe0eb; --ok:#087153;
+    --soft:color-mix(in srgb,var(--pos) 7%,var(--background));
+    --mono:ui-monospace,Consolas,monospace;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{--paper:#10131c;--background:#1a1f30;--foreground:#eff3ff;--sub:#bdc8e1;
+          --pos:#93b3ff;--neg:#ffb085;--line:#353e55;--ok:#7de4c5}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--foreground);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+  main{max-width:1160px;margin:auto;padding:32px clamp(14px,4vw,40px) 48px}
+  h1,h2,p{margin:0}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  header strong{letter-spacing:1px;font-size:15px}
+  header span,small{font-size:13px;color:var(--sub)}
+  .tag{font:600 12px var(--mono);letter-spacing:1px;color:var(--pos);margin-right:10px}
+  h1{text-wrap:balance;font-size:clamp(23px,3vw,34px);line-height:1.4;margin:24px 0 6px;letter-spacing:-0.4px}
+  h2{font-size:17px;line-height:1.5}
+  p{color:var(--sub)}
+  .desk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin:24px 0 16px}
+  section,details{background:var(--background);border-radius:18px;border:1px solid var(--line);padding:clamp(14px,2.2vw,26px);min-width:0}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+  button{font:inherit;font-size:14px;color:inherit;background:var(--background);padding:6px 15px;border-radius:24px;border:1px solid var(--line);cursor:pointer}
+  button[aria-pressed=true]{color:var(--pos);background:var(--soft);border-color:var(--pos);font-weight:600}
+  label{display:flex;gap:8px;align-items:center;font-size:14px}
+  .ends{justify-content:space-between;flex-wrap:wrap}
+  output,.score,bdi{font-family:var(--mono);font-weight:600;color:var(--pos)}
+  input{accent-color:var(--pos)}
+  [type=range]{width:100%;margin:0;height:32px;display:block;cursor:pointer}
+  [type=checkbox]{margin:0;width:18px;height:18px;flex-shrink:0}
+  .network{width:100%;height:252px;display:block;font-family:var(--mono),"Microsoft YaHei",sans-serif}
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;color:var(--sub);font-size:13px;margin-top:6px}
+  .wire{width:22px;border-top:2px solid var(--pos);display:inline-block;vertical-align:middle;margin-right:6px}
+  .minus{border-top:2px dashed var(--neg)}
+  .vector{background:var(--soft);color:var(--pos);display:flex;gap:6px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:10px;margin-top:18px}
+  .vector output{font-size:18px}
+  .rank{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:20px;font-size:14px}
+  .rank small,.bar{grid-column:1/-1}
+  .bar{border-radius:5px;height:9px;background:var(--line);position:relative}
+  .bar:after{content:"";position:absolute;width:2px;background:var(--foreground);height:15px;top:-3px;left:var(--threshold)}
+  .fill{background:var(--pos);border-radius:5px;height:100%}
+  .settings{padding:18px 0 12px;border-top:1px solid var(--line);margin-top:20px}
+  .check{cursor:pointer;min-height:40px}
+  .result{color:var(--ok);font-size:17px;font-weight:650}
+  .result[data-empty=true]{color:var(--neg)}
+  #reason{font-size:14px;margin-top:4px}
+  summary{font-weight:600;cursor:pointer}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:16px;font-size:14px}
+  .steps p{margin-top:6px}
+  code{font-family:var(--mono);word-break:break-word}
+  .exercise{margin-top:20px;font-size:14px}
+  @media(max-width:860px){.desk,.steps{grid-template-columns:minmax(0,1fr)}main{max-width:700px;padding-top:20px}.steps{gap:14px}}
+  @media(pointer:coarse){button,input[type=range],.check{min-height:44px}}
+</style>
+</head>
+<body>
+<main id="lab">
+  <header><strong>JIN AI &nbsp; / &nbsp; 学习实验</strong><span>2.2 &nbsp;·&nbsp; 手工权重 &nbsp;·&nbsp; 离线模拟</span></header>
+  <h1>积分关了，老单还能退分吗？</h1>
+  <p>拖动滑块改变问题线索，看一个小型神经网络怎样把问题变成向量，再从两条制度中找依据。</p>
+  <div class="desk">
+    <section>
+      <h2><span class="tag">01</span>从输入特征到向量</h2>
+      <div class="controls" role="group" aria-label="输入示例">
+        <button type="button" data-value="0">老单退款</button>
+        <button type="button" data-value="50">线索各半</button>
+        <button type="button" data-value="100">新单抵扣</button>
+      </div>
+      <label for="mixture" class="ends"><span>老单 <output id="old"></output></span><span>新单 <output id="new"></output></span></label>
+      <input id="mixture" type="range" min="0" max="100" step="5" value="0" aria-label="新单线索占比">
+      <svg class="network" role="img" aria-label="输入、隐藏层和输出向量"></svg>
+      <div class="legend">
+        <span><i class="wire"></i>正权重</span>
+        <span><i class="wire minus"></i>负权重</span>
+        <span>线越粗，贡献绝对值越大</span>
+      </div>
+      <div class="vector">问题向量 <output id="vector"></output></div>
+    </section>
+    <section>
+      <h2><span class="tag">02</span>从可用制度中检索</h2>
+      <div class="settings">
+        <label for="threshold" class="ends">余弦相似度阈值 <output id="cutoff"></output></label>
+        <input id="threshold" type="range" min="0.50" max="1" step="0.01" value="0.90">
+        <label class="check"><input id="withdrawn" type="checkbox">撤回老单规则</label>
+      </div>
+      <small>按相似度排序，竖线表示当前阈值。</small>
+      <div id="ranking"></div>
+      <div class="settings" aria-live="polite">
+        <div class="result" id="result"></div>
+        <p id="reason"></p>
+      </div>
+    </section>
+  </div>
+  <details open>
+    <summary>怎么算出这些数值？</summary>
+    <div class="steps">
+      <div><strong>输入与隐藏层</strong>
+        <p>把老单、新单、关闭记为 a、b、c，固定 c = 1。每个隐藏节点先加权求和，再用 ReLU 把负值归零。箭头右侧为节点输出。</p>
+        <p><code id="hidden"></code></p>
+      </div>
+      <div><strong>二维输出</strong>
+        <p>用 h₁、h₂、h₃ 再做两次加权和。两条制度分别以 [1,0,1] 和 [0,1,1] 输入同一网络。</p>
+        <p><code>v₁ = 0.8h₁ + 0.1h₂ + 0.25h₃<br>v₂ = 0.1h₁ + 0.8h₂ + 0.25h₃</code></p>
+      </div>
+      <div><strong>相似度与证据</strong>
+        <p>两向量的点积除以各自长度的乘积，得到余弦相似度。先排除撤回片段，再比较分数。计算使用完整精度。</p>
+        <p>分数只反映方向相近程度。生成前还要核对条款能否回答问题。</p>
+      </div>
+    </div>
+  </details>
+  <p class="exercise"><strong>练习</strong>　保持老单退款，撤回老单规则，再把阈值从 0.90 调到 0.50。为什么命中了收银条款，仍然不能回答老单问题？</p>
+  <p class="exercise">示例取自理发店退款制度第 3 节。这里用手工特征演示一次前向计算，没有训练、读取业务库或调用远程模型。真实检索的阈值需用评测集校准。</p>
+</main>
+<script>
+(() => {
+  const root = document.getElementById('lab')
+  const select = s => root.querySelector(s)
+  const range = select('#mixture')
+  const threshold = select('#threshold')
+  const withdraw = select('#withdrawn')
+  const svg = select('.network')
+  // 每行连接到一个输出节点。固定两层权重，便于按页面公式手算。
+  const weights = [
+    [[1,-0.5,0.25],[-0.5,1,0.25],[0.2,0.2,0.8]],
+    [[0.8,0.1,0.25],[0.1,0.8,0.25]]
+  ]
+  const dot = (a,b) => a.reduce((sum,x,i) => sum+x*b[i],0)
+  function encode(input) {
+    const hidden = weights[0].map(row => Math.max(0,dot(input,row)))
+    return [input,hidden,weights[1].map(row => dot(hidden,row))]
+  }
+  const rules = [
+    {name:'历史订单退款', vector:encode([1,0,1])[2]},
+    {name:'新交易收银', vector:encode([0,1,1])[2]}
+  ]
+  function draw(layers) {
+    const w = Math.floor(svg.getBoundingClientRect().width)
+    if (w < 1) return
+    const small = w < 480
+    const radius = small ? 20 : 23
+    const columns = [small ? 61 : Math.min(105,w*0.2),w*0.52,w-(small ? 34 : Math.min(85,w*0.14))]
+    const rows = [[61,139,217],[61,139,217],[100,178]]
+    const parts = []
+    const label = (x,y,text,size=13,anchor='middle') => {
+      parts.push('<text x="'+x+'" y="'+y+'" fill="var(--foreground)" text-anchor="'+anchor+'" font-size="'+size+'">'+text+'</text>')
+    }
+    svg.setAttribute('viewBox','0 0 '+w+' 252')
+    svg.setAttribute('aria-label','输入 '+layers[0].map(n=>n.toFixed(2)).join('，')+'。隐藏层 '+layers[1].map(n=>n.toFixed(2)).join('，')+'。输出向量 '+layers[2].map(n=>n.toFixed(3)).join('，'))
+    weights.forEach((matrix,k) => matrix.forEach((row,j) => row.forEach((weight,i) => {
+      const strength = Math.abs(layers[k][i]*weight)
+      const color = weight < 0 ? 'var(--neg)' : 'var(--pos)'
+      const x1=columns[k], x2=columns[k+1], y1=rows[k][i], y2=rows[k+1][j]
+      const bend=(x2-x1)*0.44
+      const curve='M '+x1+' '+y1+' C '+(x1+bend)+' '+y1+' '+(x2-bend)+' '+y2+' '+x2+' '+y2
+      parts.push('<path d="'+curve+'" fill="none" stroke="'+color+'" stroke-width="'+(0.85+3.2*strength)+'" opacity="'+Math.min(0.95,0.16+strength*1.35)+'" stroke-dasharray="'+(weight<0?'5 4':'none')+'"/>')
+    })))
+    const groups=['输入特征','隐藏层 · ReLU','二维向量']
+    layers.forEach((layer,k) => {
+      const x=columns[k]
+      label(x,17,groups[k],small?12:14)
+      layer.forEach((value,i) => {
+        const y=rows[k][i]
+        const color = value===0 ? 'var(--foreground)' : 'var(--pos)'
+        const tint = Math.round(Math.min(25,19*value))
+        if(k===0) label(x-radius-(small?6:12),y+4,['老单','新单','关闭'][i],small?12:13,'end')
+        parts.push('<circle cx="'+x+'" cy="'+y+'" r="'+radius+'" fill="color-mix(in srgb, '+color+' '+tint+'%,var(--background))" stroke="'+color+'" stroke-width="'+(value===0?0.8:1.6)+'"/>')
+        label(x,y+4,value.toFixed(2),small?12:13)
+      })
+    })
+    svg.innerHTML=parts.join('')
+  }
+  function update() {
+    const ratio = range.valueAsNumber / 100
+    const layers = encode([1-ratio, ratio, 1])
+    const [,hidden,v] = layers
+    const cutoff = threshold.valueAsNumber
+    select('#old').textContent = (100-range.valueAsNumber)+'%'
+    select('#new').textContent = range.value+'%'
+    select('#cutoff').textContent = cutoff.toFixed(2)
+    select('#vector').textContent = '['+v.map(n => n.toFixed(3)).join(', ')+']'
+    select('#hidden').innerHTML = ['a − 0.5b + 0.25c','−0.5a + b + 0.25c','0.2a + 0.2b + 0.8c']
+      .map((term,i) => term+' → '+hidden[i].toFixed(3)).join('<br>')
+    root.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value===range.value))
+    draw(layers)
+
+    // 只计算可用片段的分数。保留撤回占位，方便在合成样本里观察过滤效果。
+    const candidates = rules.map((rule,i) => {
+      const removed = i===0 && withdraw.checked
+      const raw = removed ? null : dot(v,rule.vector)/(Math.hypot(...v)*Math.hypot(...rule.vector))
+      const score = removed ? null : (Math.abs(1-raw)<1e-12 ? 1 : raw)
+      return {...rule,score,index:i}
+    }).sort((a,b) => (b.score??-1)-(a.score??-1))
+    root.style.setProperty('--threshold',cutoff*100+'%')
+    select('#ranking').innerHTML = candidates.map(({name,score,vector}) => {
+      const meta = score===null ? '已从候选中移除' : '片段向量 ['+vector.map(n=>n.toFixed(3)).join(', ')+']'
+      const width = (score??0)*100
+      const status = score===null ? '已撤回' : score.toFixed(3)
+      return '<div class="rank"><strong>'+name+'</strong><span class="score">'+status+'</span>'+
+        '<div class="bar"><div class="fill" style="width:'+width+'%;opacity:'+(score>=cutoff?'1':'0.4')+'"></div></div>'+
+        '<small>'+meta+'</small></div>'
+    }).join('')
+    const top = candidates[0]
+    const result = select('#result')
+    const reason = select('#reason')
+    result.dataset.empty = top.score<cutoff
+    if (top.score<cutoff) {
+      result.textContent = '无可用片段 · 跳过生成'
+      reason.textContent = '没有有效制度达到阈值。应说明缺少依据。'
+    } else if (candidates[1].score===top.score) {
+      result.textContent = '两条制度并列'
+      reason.textContent = '两种线索同样强。需要明确问的是历史退款还是新交易。'
+    } else {
+      result.textContent = '首条命中 · '+top.name
+      reason.textContent = top.index===0 ? '第 3 节规定，历史订单退款继续处理原交易积分权益。' :
+        ratio<=0.5 ? '这条只说明新交易。即使入选，也不足以回答历史退款问题。' :
+        '第 3 节规定，关闭积分后收银拒绝新抵扣，新交易不赠送积分。'
+    }
+  }
+  root.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    range.value = b.dataset.value
+    update()
+  }))
+  root.addEventListener('input',update)
+  new ResizeObserver(update).observe(svg)
+  update()
+})()
+</script>
+</body>
+</html>

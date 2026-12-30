@@ -4,6 +4,8 @@
 
 [Nacos Docker 部署手册](docs/deployment/nacos-deployment.md) · [技术架构](docs/architecture.md) · [文档索引](docs/README.md) · [验收记录](docs/archive/completed-work-2026.md)
 
+从[新窗口接续说明](docs/implementation-plan.md#新窗口从这里开始)选择下一项。学习时对照[理发店 RAG 设计](docs/rag-design.md)和[可离线打开的神经网络实验](docs/labs/embedding.html)。
+
 ## 已初始化的本机
 
 在根目录用 PowerShell 执行。默认使用现有 PostgreSQL、Redis 和 MinIO。网关 JAR 已包含前端。**本机只需用 Compose 管理 Nacos**，无需再启动根目录 `compose.yaml` 中的数据服务。
