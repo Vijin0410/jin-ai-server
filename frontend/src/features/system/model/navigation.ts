@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ListTree, Network, ShieldCheck, Users } from 'lucide-react';
+import { BookOpen, Building2, ListTree, Network, Plug, ShieldCheck, Users } from 'lucide-react';
 
 /** 首页与主导航使用同一份入口。平台级操作不依赖顶部的目标租户。 */
 export const systemEntries = [
@@ -9,6 +9,14 @@ export const systemEntries = [
     icon: Building2,
     platform: true,
     description: '开通企业账号，维护企业资料与启用状态。',
+  },
+  {
+    title: '接入系统',
+    path: '/system/clients',
+    permission: 'ai:client:list',
+    icon: Plug,
+    platform: true,
+    description: '登记业务系统，管理企业映射与信任配置。',
   },
   {
     title: '菜单管理',

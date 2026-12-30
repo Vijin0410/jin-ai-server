@@ -20,6 +20,7 @@ function isTenantRequest(url = ''): boolean {
   return (
     !path.startsWith('/auth/') &&
     !path.startsWith('/api/v1/tenants') &&
+    !path.startsWith('/api/v1/ai/clients/') &&
     !path.startsWith('/api/v1/menus') &&
     !path.startsWith('/api/v1/users/me') &&
     path !== '/api/v1/dict/types/options'

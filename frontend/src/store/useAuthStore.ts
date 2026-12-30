@@ -41,6 +41,9 @@ export const useAuthStore = create<AuthState>()(
         if (!user) {
           return false;
         }
+        if (permission.startsWith('ai:client:')) {
+          return user.tenantId === '1' && hasValue(user.perms, permission);
+        }
         if (hasValue(user.roles, 'ROOT')) {
           return true;
         }

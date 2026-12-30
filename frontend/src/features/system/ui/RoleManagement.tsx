@@ -275,6 +275,15 @@ function RoleFormDialog({
   );
 }
 
+function withoutClientPermissions(menus: MenuVO[]): MenuVO[] {
+  return menus
+    .filter((menu) => menu.name !== 'aiClient' && !menu.perm?.startsWith('ai:client:'))
+    .map((menu) => ({
+      ...menu,
+      children: menu.children && withoutClientPermissions(menu.children),
+    }));
+}
+
 function MenuPermissionDialog({
   open,
   roleId,
@@ -287,6 +296,8 @@ function MenuPermissionDialog({
   onSaved: () => void;
 }) {
   const [menuTree, setMenuTree] = useState<MenuVO[]>([]);
+  const { tenantId, isRoot } = useTenantFilter();
+  const grantableMenus = isRoot && tenantId === '1' ? menuTree : withoutClientPermissions(menuTree);
   const [selectedIds, setSelectedIds] = useState<EntityId[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
@@ -501,7 +512,9 @@ function MenuPermissionDialog({
               查询
             </Button>
           </div>
-          <div className="max-h-[60vh] space-y-2 overflow-y-auto">{renderMenuNodes(menuTree)}</div>
+          <div className="max-h-[60vh] space-y-2 overflow-y-auto">
+            {renderMenuNodes(grantableMenus)}
+          </div>
         </div>
       ) : (
         <EmptyState description="菜单树为空。" title="暂无菜单" />

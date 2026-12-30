@@ -27,12 +27,14 @@ class GatewayRoutesTest {
         client.get().uri("/runtime/chat").exchange().expectStatus().isNotFound();
         client.get().uri("/actuator/health").exchange().expectStatus().isOk()
                 .expectBody().jsonPath("$.status").isEqualTo("UP");
-        var response = client.get().uri("/system/tenants").exchange();
-        if (new ClassPathResource("static/index.html").exists()) {
-            response.expectStatus().isOk().expectBody(String.class)
-                    .value(html -> assertThat(html).contains("id=\"root\""));
-        } else {
-            response.expectStatus().isNotFound();
+        for (String path : new String[]{"/system/tenants", "/system/clients"}) {
+            var response = client.get().uri(path).exchange();
+            if (new ClassPathResource("static/index.html").exists()) {
+                response.expectStatus().isOk().expectBody(String.class)
+                        .value(html -> assertThat(html).contains("id=\"root\""));
+            } else {
+                response.expectStatus().isNotFound();
+            }
         }
     }
 }

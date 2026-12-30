@@ -10,6 +10,7 @@ const DictPage = lazy(() => import('@/pages/DictPage').then((m) => ({ default: m
 const TenantPage = lazy(() =>
   import('@/pages/TenantPage').then((m) => ({ default: m.TenantPage })),
 );
+const ClientPage = lazy(() => import('@/pages/ClientPage').then((m) => ({ default: m.ClientPage })));
 import { ForbiddenPage } from '@/pages/ForbiddenPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RouteErrorPage } from '@/pages/RouteErrorPage';
@@ -76,6 +77,14 @@ export const router = createBrowserRouter([
             element: (
               <PermissionRoute permission="system:dict:list">
                 <DictPage />
+              </PermissionRoute>
+            ),
+          },
+          {
+            path: '/system/clients',
+            element: (
+              <PermissionRoute permission="ai:client:list">
+                <ClientPage />
               </PermissionRoute>
             ),
           },
